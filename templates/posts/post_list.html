@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Mi Blog Personal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4">
+                <i class="fas fa-blog"></i> 
+                {% if user.is_authenticated %}
+                    ¡Hola {{ user.username }}! Bienvenido a Mi Blog
+                {% else %}
+                    Bienvenido a Mi Blog
+                {% endif %}
+            </h1>
+            <p class="lead">
+                {% if user.is_authenticated %}
+                    {{ user.username }}, aquí puedes explorar contenido interesante y compartir tus comentarios.
+                {% else %}
+                    Comparte tus ideas, experiencias y conocimientos con el mundo.
+                {% endif %}
+            </p>
+            {% if user.is_authenticated and user.is_staff %}
+            <a class="btn btn-light btn-lg" href="{% url 'posts:post_create' %}" role="button">
+                <i class="fas fa-plus"></i> Crear Nuevo Post
+            </a>
+            {% elif user.is_authenticated %}
+            <div class="alert alert-light">
+                <i class="fas fa-user-circle"></i>
+                <strong>{{ user.username }}</strong>, puedes explorar todos los posts y dejar tus comentarios.
+            </div>
+            {% else %}
+            <a class="btn btn-light btn-lg" href="{% url 'posts:user_login' %}" role="button">
+                <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-newspaper"></i> Últimos Posts
+        </h2>
+    </div>
+</div>
+
+{% if posts %}
+<div class="row">
+    {% for post in posts %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            {% if post.imagen %}
+            <img src="{{ post.imagen.url }}" class="card-img-top" alt="{{ post.titulo }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="fas fa-image fa-3x text-muted"></i>
+            </div>
+            {% endif %}
+            
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ post.titulo }}</h5>
+                <p class="card-text flex-grow-1">{{ post.resumen }}</p>
+                
+                <div class="card-footer bg-transparent border-0 p-0 mt-auto">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user"></i> {{ post.autor.username }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> {{ post.fecha_creacion|date:"d/m/Y" }}
+                        </small>
+                    </div>
+                    <div class="mt-2">
+                        <a href="{% url 'posts:post_detail' post.pk %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-eye"></i> Leer más
+                        </a>
+                        {% if user.is_authenticated and user.is_staff %}
+                        <a href="{% url 'posts:post_edit' post.pk %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Paginación -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Navegación de páginas">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1">
+                <i class="fas fa-angle-double-left"></i> Primera
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                <i class="fas fa-angle-left"></i> Anterior
+            </a>
+        </li>
+        {% endif %}
+        
+        <li class="page-item active">
+            <span class="page-link">
+                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+            </span>
+        </li>
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                Siguiente <i class="fas fa-angle-right"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                Última <i class="fas fa-angle-double-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle fa-2x mb-3"></i>
+            <h4>No hay posts disponibles</h4>
+            <p>¡Sé el primero en crear un post!</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'posts:post_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Crear Primer Post
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

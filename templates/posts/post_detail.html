@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.titulo }} - Mi Blog Personal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Botones de acción -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="{% url 'posts:post_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Inicio
+            </a>
+            
+            {% if user.is_authenticated and user.is_staff %}
+            <div>
+                <a href="{% url 'posts:post_edit' post.pk %}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+                <a href="{% url 'posts:post_delete' post.pk %}" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Eliminar
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Mensaje de bienvenida personalizado -->
+        {% if user.is_authenticated %}
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-hand-wave"></i>
+            <strong>¡Hola {{ user.username }}!</strong> 
+            {% if user.is_staff %}
+                Como administrador, puedes editar este post si lo deseas.
+            {% else %}
+                Gracias por visitar nuestro blog. ¡Déjanos tu comentario!
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Post -->
+        <article class="card shadow">
+            {% if post.imagen %}
+            <img src="{{ post.imagen.url }}" class="card-img-top" alt="{{ post.titulo }}" style="max-height: 400px; object-fit: cover;">
+            {% endif %}
+            
+            <div class="card-body">
+                <h1 class="card-title display-5 mb-3">{{ post.titulo }}</h1>
+                
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="text-muted">
+                        <i class="fas fa-user"></i> 
+                        <strong>{{ post.autor.get_full_name|default:post.autor.username }}</strong>
+                    </div>
+                    <div class="text-muted">
+                        <i class="fas fa-calendar"></i> 
+                        {{ post.fecha_creacion|date:"d de F de Y" }}
+                    </div>
+                </div>
+                
+                <div class="post-content">
+                    {{ post.contenido|linebreaks }}
+                </div>
+                
+                {% if post.fecha_actualizacion != post.fecha_creacion %}
+                <div class="mt-4 pt-3 border-top">
+                    <small class="text-muted">
+                        <i class="fas fa-clock"></i> 
+                        Última actualización: {{ post.fecha_actualizacion|date:"d/m/Y H:i" }}
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+
+        <!-- Sección de Comentarios -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments"></i> Comentarios ({{ comentarios.count }})
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Formulario de comentario -->
+                {% if user.is_authenticated %}
+                <form method="post" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.contenido.id_for_label }}" class="form-label">
+                            <i class="fas fa-comment"></i> {{ user.username }}, ¿qué opinas de este post?
+                        </label>
+                        {{ form.contenido }}
+                        {% if form.contenido.errors %}
+                        <div class="text-danger">
+                            {% for error in form.contenido.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Enviar Comentario
+                    </button>
+                </form>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <a href="{% url 'posts:user_login' %}">Inicia sesión</a> para poder comentar.
+                </div>
+                {% endif %}
+
+                <!-- Lista de comentarios -->
+                {% if comentarios %}
+                <div class="comentarios">
+                    {% for comentario in comentarios %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">
+                                    <i class="fas fa-user"></i> {{ comentario.autor.username }}
+                                </h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> {{ comentario.fecha_creacion|date:"d/m/Y H:i" }}
+                                </small>
+                            </div>
+                            <p class="card-text">{{ comentario.contenido|linebreaks }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-comment-slash fa-2x mb-2"></i>
+                    <p>No hay comentarios aún. ¡Sé el primero en comentar!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Navegación entre posts -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">¿Te gustó este post?</h5>
+                        <p class="card-text">Explora más contenido en nuestro blog.</p>
+                        <a href="{% url 'posts:post_list' %}" class="btn btn-primary">
+                            <i class="fas fa-list"></i> Ver Todos los Posts
+                        </a>
+                        {% if user.is_authenticated and user.is_staff %}
+                        <a href="{% url 'posts:post_create' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Crear Nuevo Post
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

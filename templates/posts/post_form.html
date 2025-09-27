@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Mi Blog Personal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-{% if post %}edit{% else %}plus{% endif %}"></i> 
+                {{ title }}
+            </h2>
+            <a href="{% url 'posts:post_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Inicio
+            </a>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.titulo.id_for_label }}" class="form-label">
+                            <i class="fas fa-heading"></i> {{ form.titulo.label }}
+                        </label>
+                        {{ form.titulo }}
+                        {% if form.titulo.errors %}
+                        <div class="text-danger">
+                            {% for error in form.titulo.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.contenido.id_for_label }}" class="form-label">
+                            <i class="fas fa-align-left"></i> {{ form.contenido.label }}
+                        </label>
+                        {{ form.contenido }}
+                        {% if form.contenido.errors %}
+                        <div class="text-danger">
+                            {% for error in form.contenido.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.imagen.id_for_label }}" class="form-label">
+                            <i class="fas fa-image"></i> {{ form.imagen.label }}
+                        </label>
+                        {{ form.imagen }}
+                        {% if form.imagen.errors %}
+                        <div class="text-danger">
+                            {% for error in form.imagen.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">Formatos soportados: JPG, PNG, GIF. Tamaño máximo: 5MB.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            {{ form.publicado }}
+                            <label class="form-check-label" for="{{ form.publicado.id_for_label }}">
+                                <i class="fas fa-eye"></i> {{ form.publicado.label }}
+                            </label>
+                        </div>
+                        {% if form.publicado.errors %}
+                        <div class="text-danger">
+                            {% for error in form.publicado.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">Si no está marcado, el post se guardará como borrador.</div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'posts:post_list' %}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 
+                            {% if post %}Actualizar Post{% else %}Crear Post{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Vista previa de imagen actual -->
+        {% if post and post.imagen %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-image"></i> Imagen Actual
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ post.imagen.url }}" class="img-fluid rounded" alt="{{ post.titulo }}" style="max-height: 300px;">
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
